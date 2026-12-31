@@ -185,7 +185,9 @@ const Dashboard = () => {
         })(): "N/A"}</p>
           </div>
           <div className="info-box">
-            <FaEnvelope /> <p>{stats.confirmedJobs} Confirmation Letters</p>
+            <FaEnvelope /> <p>{user?.role === "tutor"
+                ? stats.confirmedJobs
+                : stats.confirmedTutors} Confirmation Letters</p>
           </div>
           {/* <div className="info-box">
             <FaFileInvoice /> <p>01 Invoice Pending</p>
