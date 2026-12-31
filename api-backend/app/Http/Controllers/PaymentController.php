@@ -58,18 +58,58 @@ class PaymentController extends Controller
     /**
      * Get payment voucher by tutionId
      */
-    public function getPaymentVoucher($tutionId)
-    {
-        $voucher = PaymentVoucher::with(['tution', 'tutor', 'learner'])
-            ->where('tution_id', $tutionId)
-            ->first();
+    public function getPaymentVoucherForTutor($tutionId)
+{
+    $user = auth()->user();
 
-        if (!$voucher) {
-            return response()->json(['success' => false, 'message' => 'Voucher not found'], 404);
-        }
-
-        return response()->json(['success' => true, 'voucher' => $voucher], 200);
+    // Make sure the logged-in user is a tutor
+    if (!$user || ($user->role ?? null) !== 'tutor') {
+        return response()->json(['success' => false, 'message' => 'Unauthorized: Only tutors can view payment vouchers'], 403);
     }
+
+    // Get the tutor ID linked to the authenticated user
+    $tutorId = DB::table('tutors')->where('user_id', $user->id)->value('TutorID');
+    if (!$tutorId) {
+        return response()->json(['success' => false, 'message' => 'Tutor profile not found'], 404);
+    }
+
+    // Fetch voucher only if it belongs to this tutor
+    $voucher = PaymentVoucher::with(['learner', 'tution'])
+        ->where('tution_id', $tutionId)
+        ->where('tutor_id', $tutorId)
+        ->first();
+
+    if (!$voucher) {
+        return response()->json(['success' => false, 'message' => 'Voucher not found'], 404);
+    }
+
+    // Return relevant voucher details
+    return response()->json([
+        'success' => true,
+        'voucher' => [
+            'voucher_id'      => $voucher->voucher_id,
+            'total_salary'    => $voucher->total_salary,
+            'media_fee_amount'=> $voucher->media_fee_amount,
+            'tutor_amount'    => $voucher->tutor_amount,
+            'status'          => $voucher->status,
+            'due_date'        => $voucher->due_date,
+            'paid_at'         => $voucher->paid_at,
+            'payment_method'  => $voucher->payment_method,
+            'transaction_id'  => $voucher->transaction_id,
+            'payment_notes'   => $voucher->payment_notes,
+            'tuition_details' => [
+                'class'    => $voucher->tution->class ?? 'N/A',
+                'subjects' => $voucher->tution->subjects ?? 'N/A',
+                'days'     => $voucher->tution->days ?? 'N/A',
+            ],
+            'learner_details' => [
+                'name'    => $voucher->learner->full_name ?? 'N/A',
+                'contact' => $voucher->learner->contact_number ?? 'N/A',
+            ],
+        ]
+    ], 200);
+}
+
 
     /**
      * Mark payment as completed

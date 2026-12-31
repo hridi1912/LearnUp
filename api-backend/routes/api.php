@@ -87,7 +87,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
     // Payment Vouchers & Media Fee
     Route::post('/payment/create-voucher', [PaymentController::class, 'createPaymentVoucher']);
-    Route::get('/payment/voucher/{tutionId}', [PaymentController::class, 'getPaymentVoucher']);
+    Route::get('/payment/voucher/tutor/{tutionId}', [PaymentController::class, 'getPaymentVoucherForTutor']);
     Route::post('/payment/mark-completed/{tutionId}', [PaymentController::class, 'markPaymentCompleted']);
     
     // Legacy payment route (keeping for backward compatibility)

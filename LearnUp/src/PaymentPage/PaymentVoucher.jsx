@@ -27,7 +27,7 @@ const PaymentVoucher = () => {
 
     const fetchVoucher = async () => {
       try {
-        const { data } = await api.get(`/api/payment/voucher/${tutionId}`, {
+        const { data } = await api.get(`/api/payment/voucher/tutor/${tutionId}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         console.log(data);
@@ -64,9 +64,9 @@ const PaymentVoucher = () => {
       toast.success("Payment confirmed successfully");
 
       // Refresh voucher data
-      const { data } = await api.get(`/api/payment/voucher/${tutionId}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+       const { data } = await api.get(`/api/payment/voucher/tutor/${tutionId}`, {
+      headers: { Authorization: `Bearer ${token}` }
+       });
       setVoucher(data.voucher);
     } catch (e) {
       console.error("Payment error:", e);

@@ -38,3 +38,4 @@ try {
     echo "❌ Error: " . $e->getMessage() . "\n";
     echo "Make sure you're in the api-backend directory and run: composer install\n";
 }
+
